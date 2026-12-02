@@ -1,0 +1,22 @@
+# 构建目录
+build/
+cmake-build-*/
+install/
+
+# 本地运行时目录（测试数据库、日志）
+.runtime/
+*.log
+
+# 编辑器与系统文件
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# 编译产物
+*.o
+*.a
+*.so
+course-selection
+course-selection-tests
