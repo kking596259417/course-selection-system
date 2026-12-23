@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=选课系统
+Name[en]=Course Selection System
+Comment=软件工程综合实训1：基于四层架构的 C++ 选课系统
+Exec=@EXEC@
+Icon=utilities-terminal
+Terminal=true
+Categories=Education;Development;
+StartupNotify=false
