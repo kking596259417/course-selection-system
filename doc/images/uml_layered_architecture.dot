@@ -1,0 +1,100 @@
+digraph LayeredArchitecture {
+    graph [
+        rankdir=TB,
+        fontname="WenQuanYi Micro Hei",
+        fontsize=18,
+        labelloc=t,
+        label="选课系统四层架构与依赖关系",
+        bgcolor="white",
+        compound=true,
+        nodesep=0.35,
+        ranksep=0.6,
+        pad=0.25
+    ];
+    node [
+        shape=box,
+        style="rounded,filled",
+        fontname="WenQuanYi Micro Hei",
+        fontsize=11,
+        color="#4a5568",
+        fillcolor="white",
+        height=0.55
+    ];
+    edge [
+        fontname="WenQuanYi Micro Hei",
+        fontsize=9,
+        color="#2d3748",
+        arrowhead=vee,
+        penwidth=1.2
+    ];
+
+    subgraph cluster_presentation {
+        label=<<B>表现层（终端）</B>>;
+        color="#c53030";
+        style="rounded,dashed";
+        ConsoleUI [label="ConsoleUI\n菜单 / 输入 / 输出"];
+        main [label="main.cpp\n程序入口 / 模式选择"];
+    }
+
+    subgraph cluster_application {
+        label=<<B>应用逻辑层</B>>;
+        color="#2b6cb0";
+        style="rounded,dashed";
+        Controller [label="CourseSelectionController\n用例编排与业务规则校验"];
+        Views [label="TaskView / EnrollmentView\n面向表现层的数据视图"];
+    }
+
+    subgraph cluster_domain {
+        label=<<B>领域层</B>>;
+        color="#2f855a";
+        style="rounded,dashed";
+        People [label="Person 抽象类\nStudent / Teacher / Secretary"];
+        Course [label="Course"];
+        Schedule [label="Schedule"];
+        Task [label="TeachingTask"];
+        Enrollment [label="Enrollment\n状态与成绩"];
+    }
+
+    subgraph cluster_data {
+        label=<<B>数据管理层（代管者模式）</B>>;
+        color="#805ad5";
+        style="rounded,dashed";
+        ICustodian [label="«interface» ICustodian\n领域对象读写接口"];
+        PostgresCustodian [label="PostgresCustodian\nPostgreSQL 持久化"];
+        InMemoryCustodian [label="InMemoryCustodian\n测试 / 离线演示"];
+        Database [label="Database\nlibpq 连接与参数化 SQL"];
+    }
+
+    PostgreSQL [
+        shape=cylinder,
+        label="PostgreSQL 18\nstudents / teachers / secretaries\ncourses / teaching_tasks / enrollments",
+        fillcolor="#faf5ff"
+    ];
+    Memory [
+        shape=box,
+        style="rounded,dashed",
+        label="内存容器（测试 / 离线）",
+        fillcolor="#f7fafc"
+    ];
+
+    main -> ConsoleUI;
+    ConsoleUI -> Controller [label="调用用例"];
+    ConsoleUI -> Views [style=dashed, label="展示"];
+    Controller -> Views [style=dashed, label="生成"];
+    Controller -> ICustodian [label="读写领域对象"];
+    Controller -> People [style=dashed, label="操作实体"];
+    Controller -> Task [style=dashed];
+    Controller -> Enrollment [style=dashed];
+
+    ICustodian -> People [style=dotted, label="接口涉及"];
+    ICustodian -> Task [style=dotted];
+    ICustodian -> Enrollment [style=dotted];
+    ICustodian -> Course [style=dotted];
+    ICustodian -> Schedule [style=dotted];
+
+    PostgresCustodian -> ICustodian [style=dashed, arrowhead=empty, label="实现"];
+    InMemoryCustodian -> ICustodian [style=dashed, arrowhead=empty, label="实现"];
+    PostgresCustodian -> Database [label="使用"];
+    Database -> PostgreSQL [label="TCP / SQL"];
+    InMemoryCustodian -> Memory [label="使用"];
+}

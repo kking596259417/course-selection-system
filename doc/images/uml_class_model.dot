@@ -1,0 +1,111 @@
+digraph DomainClassModel {
+    graph [
+        rankdir=TB,
+        fontname="WenQuanYi Micro Hei",
+        fontsize=20,
+        labelloc=t,
+        label="选课系统领域层 UML 类模型",
+        bgcolor="white",
+        nodesep=0.45,
+        ranksep=0.75,
+        pad=0.35,
+        splines=true
+    ];
+    node [
+        shape=plain,
+        fontname="WenQuanYi Micro Hei",
+        fontsize=10
+    ];
+    edge [
+        fontname="WenQuanYi Micro Hei",
+        fontsize=9,
+        color="#4a5568",
+        fontcolor="#2d3748",
+        arrowhead=vee
+    ];
+
+    Person [
+        label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6" COLOR="#2c5282">
+            <TR><TD BGCOLOR="#2c5282"><FONT COLOR="white"><B>«abstract» Person</B></FONT></TD></TR>
+            <TR><TD ALIGN="LEFT">- id: string<br/>- name: string</TD></TR>
+            <TR><TD ALIGN="LEFT">+ id(): string<br/>+ name(): string<br/>+ roleName(): string «virtual»</TD></TR>
+        </TABLE>>];
+
+    Student [
+        label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6" COLOR="#2b6cb0">
+            <TR><TD BGCOLOR="#ebf8ff"><B>Student</B></TD></TR>
+            <TR><TD ALIGN="LEFT">- major: string<br/>- grade: int<br/>- className: string</TD></TR>
+            <TR><TD ALIGN="LEFT">+ roleName(): string</TD></TR>
+        </TABLE>>];
+
+    Teacher [
+        label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6" COLOR="#2b6cb0">
+            <TR><TD BGCOLOR="#ebf8ff"><B>Teacher</B></TD></TR>
+            <TR><TD ALIGN="LEFT">- title: string<br/>- department: string</TD></TR>
+            <TR><TD ALIGN="LEFT">+ roleName(): string</TD></TR>
+        </TABLE>>];
+
+    Secretary [
+        label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6" COLOR="#2b6cb0">
+            <TR><TD BGCOLOR="#ebf8ff"><B>Secretary</B></TD></TR>
+            <TR><TD ALIGN="LEFT">- department: string</TD></TR>
+            <TR><TD ALIGN="LEFT">+ roleName(): string</TD></TR>
+        </TABLE>>];
+
+    Course [
+        label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6" COLOR="#2f855a">
+            <TR><TD BGCOLOR="#f0fff4"><B>Course</B></TD></TR>
+            <TR><TD ALIGN="LEFT">- code: string<br/>- name: string<br/>- credits: double<br/>- hours: int<br/>- department: string<br/>- description: string</TD></TR>
+        </TABLE>>];
+
+    Schedule [
+        label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6" COLOR="#b7791f">
+            <TR><TD BGCOLOR="#fffff0"><B>Schedule</B></TD></TR>
+            <TR><TD ALIGN="LEFT">- weekday: int<br/>- startPeriod: int<br/>- endPeriod: int<br/>- startWeek: int<br/>- endWeek: int</TD></TR>
+            <TR><TD ALIGN="LEFT">+ overlaps(other: Schedule): bool<br/>+ toString(): string</TD></TR>
+        </TABLE>>];
+
+    TeachingTask [
+        label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6" COLOR="#2f855a">
+            <TR><TD BGCOLOR="#f0fff4"><B>TeachingTask</B></TD></TR>
+            <TR><TD ALIGN="LEFT">- id: int<br/>- courseCode: string<br/>- teacherId: string<br/>- semester: string<br/>- capacity: int<br/>- schedule: Schedule<br/>- classroom: string</TD></TR>
+            <TR><TD ALIGN="LEFT">+ id(): int<br/>+ hasSeat(selectedCount: int): bool<br/>+ conflictsWith(other: TeachingTask): bool<br/>+ setId(id: int): void</TD></TR>
+        </TABLE>>];
+
+    Enrollment [
+        label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6" COLOR="#805ad5">
+            <TR><TD BGCOLOR="#faf5ff"><B>Enrollment</B></TD></TR>
+            <TR><TD ALIGN="LEFT">- id: int<br/>- studentId: string<br/>- taskId: int<br/>- status: EnrollmentStatus<br/>- score: double [0..1]<br/>- selectedAt: string</TD></TR>
+            <TR><TD ALIGN="LEFT">+ isActive(): bool<br/>+ isGraded(): bool<br/>+ drop(): void<br/>+ assignGrade(score: double): void</TD></TR>
+        </TABLE>>];
+
+    EnrollmentStatus [
+        label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6" COLOR="#805ad5">
+            <TR><TD BGCOLOR="#faf5ff"><B>«enumeration»<br/>EnrollmentStatus</B></TD></TR>
+            <TR><TD ALIGN="LEFT">SELECTED<br/>DROPPED<br/>GRADED</TD></TR>
+        </TABLE>>];
+
+    Person -> Student [arrowhead=empty, dir=back, label="继承"];
+    Person -> Teacher [arrowhead=empty, dir=back, label="继承"];
+    Person -> Secretary [arrowhead=empty, dir=back, label="继承"];
+
+    Student -> Enrollment [label="1          0..*", dir=back];
+    TeachingTask -> Enrollment [label="1          0..*", dir=back];
+    Enrollment -> EnrollmentStatus [style=dashed, arrowhead=vee, label="«enum»"];
+    Course -> TeachingTask [label="1          0..*", dir=back];
+    Teacher -> TeachingTask [label="1          0..*", dir=back];
+    Schedule -> TeachingTask [label="组合  1", arrowhead=diamond];
+
+    { rank=same; Student; Teacher; Secretary; }
+    { rank=same; Course; Schedule; }
+    { rank=same; Enrollment; EnrollmentStatus; }
+}
